@@ -8,7 +8,7 @@ const VIGNETTE = 0.12;
 
 const WOBBLE_HOOK = `(Vertex inputs) {
   vec4 clip = uProjectionMatrix * vec4(inputs.position, 1.0);
-  if (uWobble > 0.5 && clip.w > 0.0) {
+  if (clip.w > 0.0) {
     vec2 perUnit = uCells * 0.5;  
     vec2 ndc = clip.xy / clip.w;
     vec2 delta = floor(ndc * perUnit + 0.5) / perUnit - ndc;
@@ -47,24 +47,17 @@ void main() {
 export class RetroLook {
   constructor(p) {
     this.p = p;
-    this.enabled = true;
     this.stillGrain = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const cells = () => [LINES * (p.width / p.height), LINES];
     this.material = p.baseMaterialShader().modify({
       uniforms: {
         'vec2 uCells': cells,
-        'float uWobble': () => (this.enabled ? 1 : 0),
       },
       'Vertex getCameraInputs': WOBBLE_HOOK, 
     });
     this.post = p.createFilterShader(POST_FRAG);
     this.cells = cells;
-  }
-
-  // debug toggle
-  toggle() {
-    this.enabled = !this.enabled;
   }
 
   beginScene() {
@@ -73,7 +66,6 @@ export class RetroLook {
 
   // post process pass
   endScene(now) {
-    if (!this.enabled) return;
     this.post.setUniform('uCells', this.cells());
     this.post.setUniform('uTime', this.stillGrain ? 0 : now / 1000);
     this.p.filter(this.post);

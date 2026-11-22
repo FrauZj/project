@@ -9,7 +9,7 @@ import { scaling, compose, transformPoint } from './math3d.js';
 import { cameraRay, toBombSpace, pickNearest, worldToScreen } from './picking.js';
 import { Bomb } from './bomb.js';
 import { Game } from './game.js';
-import { toolName, toolForKey } from './tools.js';
+import { toolForKey } from './tools.js';
 import { EdgeDrawer, shieldFromSketch } from './ui/drawer.js';
 import { ToolsTable, ToolCursor, toolIcon } from './ui/toolsTable.js';
 import { Notes, paperElement } from './ui/notes.js';
@@ -29,17 +29,10 @@ const FAR = 10000;
 
 const CLICK_SLOP = 6;
 const FOUND_TOOL_MS = 1500;
-const MODULE_NAMES = { wireSet: 'wire panel', keypad: 'keypad', safe: 'safe' };
 
 const REQUESTED_DATE = new URLSearchParams(location.search).get('date');
 
 //DOM helpers
-function setStatus(state, text) {
-  const el = document.getElementById('status');
-  el.className = `status ${state}`;
-  el.textContent = text;
-}
-
 function showOverlay(message) {
   document.getElementById('overlay-text').textContent = message;
   document.getElementById('overlay').classList.remove('hidden');
@@ -66,18 +59,8 @@ function waitUntil(t) {
   return new Promise((resolve) => setTimeout(resolve, Math.max(0, t - performance.now())));
 }
 
-function moduleName(module) {
-  const name = MODULE_NAMES[module.type] ?? module.type;
-  return module.label ? `${name} ${module.label}` : name;
-}
-
 function countOf(n, noun) {
   return `${n} ${noun}${n === 1 ? '' : 's'}`;
-}
-
-/** "a", "a and b", "a, b and c". */
-function listOf(items) {
-  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
 /** 102 345 ms -> "1:42.3". */
@@ -150,14 +133,10 @@ new p5((p) => {
       showToolInHand(tools.tool);
       notes = new Notes(document.getElementById('notes-list'), document.getElementById('notes-count'));
 
-      document.getElementById('puzzle-date').textContent = puzzle.date;
       document.getElementById('lamps').replaceChildren(...Array.from({ length: game.maxStrikes }, () => document.createElement('i')));
       renderNotes();
-      updateMeta();
-      setStatus('ready', 'defuse me');
     } catch (err) {
       game = null;
-      setStatus('error', 'failed to load puzzle');
       showOverlay(`Could not load the puzzle.\n${err.message}`);
     }
   };
@@ -266,11 +245,11 @@ new p5((p) => {
     try {
       const judged = await judging;
       if (!judged) return;
-      showVerdict(judged);
+      updateLamps();
       if (judged.revealed.length > 0 || judged.found.length > 0 || judged.modules.length > 0) await openCoverSequence(judged);
       if (game.isOver) showOutcome();
     } catch (err) {
-      setStatus('error', `server error: ${err.message}`);
+      showOverlay(`The server could not judge that move.\n${err.message}`);
     }
   }
 
@@ -302,29 +281,8 @@ new p5((p) => {
   }
 
   // HUD
-  function showVerdict({ module, target, tool, verdict, revealed, found, modules }) {
-    let what = module.describe(target, tool);
-    const inside = [
-      ...modules.map((m) => `a ${moduleName(m)}`),
-      ...revealed.map((panelId) => countOf(game.notes.get(panelId).length, 'note')),
-      ...found.map((t) => `the ${toolName(t)}`),
-    ];
-    if (inside.length > 0) what += `: ${listOf(inside)} inside!`;
-
-    if (game.outcome === 'exploded') setStatus('error', `BOOM! ${what}`);
-    else if (game.outcome === 'defused') setStatus('ready', `DEFUSED! ${what}`);
-    else if (verdict === 'ok') setStatus('ready', `✓ ${what}`);
-    else if (verdict === 'strike') setStatus('error', `✗ strike: ${what}`);
-    else setStatus('loading', `no effect: ${what}`);
-    updateMeta();
-  }
-
-  function updateMeta() {
+  function updateLamps() {
     [...document.getElementById('lamps').children].forEach((lamp, i) => lamp.classList.toggle('lit', i < game.strikes));
-    const found = [...bomb.modules.values()].filter((m) => m.type in MODULE_NAMES).length;
-    const missing = ['wrench', 'wireCutters'].filter((t) => !game.tools.has(t)).map(toolName);
-    document.getElementById('meta').textContent =
-      `${countOf(found, 'module')} found` + (missing.length ? ` * ${missing.join(', ')} missing` : '');
   }
 
   // Defused or exploded screens
@@ -384,10 +342,6 @@ new p5((p) => {
     if (key === 't' || key === 'n') {
       (key === 't' ? toolsDrawer : notesDrawer).toggle();
       return;
-    }
-    if (key === 'g') {
-      look?.toggle(); // TODO: remove switch later 
-      return;         // the retro look off and on, to compare with the plain render
     }
 
     const used = zone && !revealing && !game.isOver ? zone.onKey(key) : false;
