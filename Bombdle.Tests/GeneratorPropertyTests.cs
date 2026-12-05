@@ -1,12 +1,5 @@
 namespace Bombdle.Tests;
 
-using Bombdle.Core.Clues;
-using Bombdle.Core.Domain;
-using Bombdle.Core.Domain.Modules;
-using Bombdle.Core.Generation;
-using Bombdle.Core.Shapes;
-using Xunit.Abstractions;
-
 /// <summary>
 /// Property tests over 1000 consecutive daily puzzles
 /// </summary>

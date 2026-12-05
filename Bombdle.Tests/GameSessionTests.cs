@@ -1,10 +1,5 @@
 namespace Bombdle.Tests;
 
-using Bombdle.Core.Domain;
-using Bombdle.Core.Domain.Modules;
-using Bombdle.Core.Generation;
-using Bombdle.Core.Rules;
-
 public class GameSessionTests
 {
     private static readonly PuzzleGenerator Generator = new();

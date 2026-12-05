@@ -1,8 +1,5 @@
 namespace Bombdle.Tests;
 
-using Bombdle.Core.Clues;
-using Bombdle.Core.Domain;
-
 /// <summary>Each safe clue kind against one combination, plus the parser the rules engine relies on.</summary>
 public class SafeClueTests
 {

@@ -1,10 +1,6 @@
 namespace Bombdle.Tests;
 
 using System.Text.Json;
-using Bombdle.Core.Api;
-using Bombdle.Core.Domain;
-using Bombdle.Core.Domain.Modules;
-using Bombdle.Core.Rules;
 
 /// <summary>judging a log and revealing only what the player has earned</summary>
 public class ReplayTests

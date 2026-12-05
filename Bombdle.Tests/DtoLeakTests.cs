@@ -1,10 +1,4 @@
 namespace Bombdle.Tests;
-
-using Bombdle.Core.Api;
-using Bombdle.Core.Domain;
-using Bombdle.Core.Domain.Modules;
-using Bombdle.Core.Generation;
-
 /// <summary>
 /// The client must never receive an answer, anything still inside a bolted panel (a note, a bay's
 /// module), or where a tool hides.

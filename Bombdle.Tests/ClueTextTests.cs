@@ -1,9 +1,5 @@
 namespace Bombdle.Tests;
 
-using Bombdle.Core.Clues;
-using Bombdle.Core.Domain;
-using Bombdle.Core.Domain.Modules;
-
 public class ClueTextTests
 {
     private static readonly Wire Red = new(0, "red", 0);

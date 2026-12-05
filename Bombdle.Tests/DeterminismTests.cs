@@ -2,9 +2,6 @@ namespace Bombdle.Tests;
 
 using System.Security.Cryptography;
 using System.Text;
-using Bombdle.Core.Api;
-using Bombdle.Core.Generation;
-
 public class DeterminismTests
 {
     private static readonly DateOnly Day = new(2026, 10, 28);
@@ -31,6 +28,6 @@ public class DeterminismTests
         Assert.Equal(Snapshot, hash);
     }
 
-    // The M4c generator. Re-pinned on 2026-11-14
+    // Re-pinned on 2026-11-14
     private const string Snapshot = "5827455E394C9447CEB706948BE7C0D80F5EEE29CD038C2E4FE18E24ADD38629";
 }

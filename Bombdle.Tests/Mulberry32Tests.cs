@@ -1,7 +1,5 @@
 namespace Bombdle.Tests;
 
-using Bombdle.Core.Random;
-
 public class Mulberry32Tests
 {
     // Expected values were produced by the canonical Mulberry32
